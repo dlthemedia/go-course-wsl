@@ -1,149 +1,187 @@
-# Go: часть 1 — готовим компьютер
+# Курс по Go (версия для Windows + WSL2)
 
-Сначала проверим, что уже установлено. Если инструмент есть и работает, переустанавливать его не нужно.
+Добро пожаловать! Это практический курс по языку программирования Go, адаптированный для пользователей Windows, которые работают в WSL2 (Ubuntu) и VS Code.
 
-## Зачем нужны эти инструменты
+Здесь всё устроено просто: сначала читаешь объяснение, смотришь рабочий пример, потом делаешь задание сам.
 
-- **WSL + Ubuntu** — Linux внутри Windows. В нём будем запускать Go так же, как на большинстве серверов.
-- **Go** — язык программирования; его инструменты собирают и запускают наш код.
-- **VS Code** — редактор, в котором будем писать код.
-- **Git** — сохраняет историю изменений и помогает получать код курса.
-- **Docker Desktop** — запускает базы данных и другие программы отдельно, чтобы не устанавливать их вручную в Windows.
-- **PostgreSQL** — база данных. Позже запустим её в Docker, отдельно устанавливать в Windows не нужно.
-- **Postman** — помогает отправлять тестовые запросы к нашим программам. Он понадобится, когда начнём писать сервер.
+Если у тебя Mac или Linux, главу `0` можно пропустить и сразу перейти к разделу [01-intro](01-intro/1.1-setup/).
 
-## 1. Проверяем, что уже есть
+---
 
-Откройте PowerShell в Windows и выполните команды по очереди:
+## С чего начать
 
-```powershell
-wsl --status
-wsl --list --verbose
-code --version
-git --version
-docker --version
-docker compose version
-```
+1. Перейди в главу **[0. Готовим компьютер](00-wsl-setup/)** и настрой окружение: WSL2, Ubuntu, Go, VS Code, Git, Docker.
+2. Проверь, что всё работает: в корне репозитория выполни `go run .` — должно появиться `Hello, Go!`.
+3. Дальше иди по разделам по порядку: читай `README.md` раздела, пробуй примеры, выполняй задания.
 
-Если команда вывела версию или список — соответствующая программа уже найдена. Если написано, что команда не распознана, её нужно установить.
+---
 
-Теперь откройте Ubuntu из меню «Пуск» и проверьте Go и Git внутри Linux:
+## Как устроен каждый раздел
+
+Каждая тема — это папка с `README.md`: теория, примеры кода и вопросы для самопроверки. В конце многих тем есть блок **«Задания»** со ссылками на репозитории с задачами (стабы `main.go` с подсказками `// TODO:`).
+
+Как работать:
+
+1. Читаешь `README.md` раздела в этом репозитории.
+2. Форкаешь нужный репозиторий с задачами, открываешь папку задания и решаешь.
+3. Запускаешь локально в WSL:
+   ```bash
+   go run main.go
+   ```
+4. Отправляешь решение через Pull Request.
+
+---
+
+## Программа курса
+
+### Глава 0 — Готовим компьютер (только Windows + WSL2)
+
+| Тема | Папка |
+|------|-------|
+| Установка WSL2, Ubuntu, Go, VS Code, Git и Docker | [00-wsl-setup](00-wsl-setup/) |
+
+### Раздел 1 — Среда и инструментарий
+
+| Тема | Папка |
+|------|-------|
+| Инструменты Go, редактор, `go mod` и `go work` | [01-intro/1.1-setup](01-intro/1.1-setup/) |
+| Работа с Git | [01-intro/1.5-git](01-intro/1.5-git/) |
+
+### Раздел 2 — Основы языка
+
+| Тема | Папка |
+|------|-------|
+| Переменные и типы данных | [02-basics/2.1-variables](02-basics/2.1-variables/) |
+| Управляющие конструкции (циклы, условия) | [02-basics/2.2-control-flow](02-basics/2.2-control-flow/) |
+| Коллекции: срезы и словари | [02-basics/2.3-collections](02-basics/2.3-collections/) |
+| Функции, замыкания и `defer` | [02-basics/2.4-functions](02-basics/2.4-functions/) |
+| Контекст: отмена и таймауты | [02-basics/2.5-context](02-basics/2.5-context/) |
+| Ошибки: создание, обёртка и обработка | [02-basics/2.6-errors](02-basics/2.6-errors/) |
+| ООП в Go: структуры, методы и интерфейсы | [02-basics/2.7-oop](02-basics/2.7-oop/) |
+
+### Раздел 3 — Типы и абстракции
+
+| Тема | Папка |
+|------|-------|
+| Структуры и композиция | [03-types/3.1-structs](03-types/3.1-structs/) |
+| Методы и указатели | [03-types/3.2-methods](03-types/3.2-methods/) |
+| Интерфейсы | [03-types/3.3-interfaces](03-types/3.3-interfaces/) |
+| Обработка ошибок | [03-types/3.4-errors](03-types/3.4-errors/) |
+| Дженерики | [03-types/3.5-generics](03-types/3.5-generics/) |
+
+### Раздел 4 — Параллельная работа
+
+| Тема | Папка |
+|------|-------|
+| Горутины: запуск и управление | [04-concurrency/4.1-goroutines](04-concurrency/4.1-goroutines/) |
+| Каналы: передача данных между горутинами | [04-concurrency/4.2-channels](04-concurrency/4.2-channels/) |
+| Синхронизация: Mutex, Once, ErrGroup, Pool | [04-concurrency/4.3-sync](04-concurrency/4.3-sync/) |
+| Итераторы (Go 1.23+) | [04-concurrency/4.4-iterators](04-concurrency/4.4-iterators/) |
+| Context в конкурентном коде | [04-concurrency/4.5-context](04-concurrency/4.5-context/) |
+| Продвинутые паттерны конкурентности | [04-concurrency/4.6-patterns](04-concurrency/4.6-patterns/) |
+| Тестирование конкурентного кода | [04-concurrency/4.7-testing](04-concurrency/4.7-testing/) |
+
+### Раздел 5 — Инфраструктура: сервер и данные
+
+| Тема | Папка |
+|------|-------|
+| HTTP-сервер: `net/http` и роутинг Go 1.22+ | [05-infrastructure/5.1-http-server](05-infrastructure/5.1-http-server/) |
+| Middleware: цепочки, логирование, аутентификация | [05-infrastructure/5.2-middleware](05-infrastructure/5.2-middleware/) |
+| Работа с данными: PostgreSQL + `pgx`, `sqlc` | [05-infrastructure/5.3-data](05-infrastructure/5.3-data/) |
+| Observability: `slog`, Prometheus, OpenTelemetry | [05-infrastructure/5.4-observability](05-infrastructure/5.4-observability/) |
+| Protobuf и gRPC: генерация кода | [05-infrastructure/5.5-grpc](05-infrastructure/5.5-grpc/) |
+| Практика главы 5: сборка Token Service | [05-infrastructure/5.6-practice](05-infrastructure/5.6-practice/) |
+
+### Раздел 6 — Архитектура
+
+| Тема | Папка |
+|------|-------|
+| Стандартная структура Go-проекта | [06-architecture/6.1-project-layout](06-architecture/6.1-project-layout/) |
+| Чистая архитектура и внедрение зависимостей | [06-architecture/6.2-clean-arch](06-architecture/6.2-clean-arch/) |
+| Тестирование в Go | [06-architecture/6.3-testing](06-architecture/6.3-testing/) |
+| Запуск на сервере: Docker и автоматизация | [06-architecture/6.4-deploy](06-architecture/6.4-deploy/) |
+
+### Раздел 7 — Финальный проект
+
+| Тема | Папка |
+|------|-------|
+| Сервис сокращения ссылок | [07-pet-project](07-pet-project/) |
+
+### Раздел 8 — Подготовка к собеседованиям
+
+| Тема | Папка |
+|------|-------|
+| Резюме и типичные вопросы | [08-legend](08-legend/) |
+
+### Раздел 9 — Производительность (Senior)
+
+| Тема | Папка |
+|------|-------|
+| Бенчмарки: измеряем скорость кода | [09-performance/9.1-benchmarks](09-performance/9.1-benchmarks/) |
+| Профилирование: pprof и flame graphs | [09-performance/9.2-profiling](09-performance/9.2-profiling/) |
+| Оптимизация памяти: меньше аллокаций | [09-performance/9.3-memory](09-performance/9.3-memory/) |
+| Настройка сборщика мусора | [09-performance/9.4-gc](09-performance/9.4-gc/) |
+
+### Раздел 10 — Production-ready сервис (Senior)
+
+| Тема | Папка |
+|------|-------|
+| Graceful shutdown | [10-production/10.1-shutdown](10-production/10.1-shutdown/) |
+| Конфигурация и секреты | [10-production/10.2-config](10-production/10.2-config/) |
+| Health checks и readiness probes | [10-production/10.3-healthcheck](10-production/10.3-healthcheck/) |
+| Rate limiting и circuit breaker | [10-production/10.4-ratelimit](10-production/10.4-ratelimit/) |
+| Практическое задание | [10-production/10.5-project](10-production/10.5-project/) |
+
+### Раздел 11 — Распределённые системы (Senior)
+
+| Тема | Папка |
+|------|-------|
+| Брокеры сообщений: Kafka и NATS | [11-distributed/11.1-messaging](11-distributed/11.1-messaging/) |
+| Кеширование: Redis | [11-distributed/11.2-caching](11-distributed/11.2-caching/) |
+| Идемпотентность и распределённые транзакции | [11-distributed/11.3-idempotency](11-distributed/11.3-idempotency/) |
+| Практическое задание | [11-distributed/11.4-project](11-distributed/11.4-project/) |
+
+### Раздел 12 — Внутренности Go (Senior)
+
+| Тема | Папка |
+|------|-------|
+| Модель памяти Go | [12-internals/12.1-memory-model](12-internals/12.1-memory-model/) |
+| Планировщик горутин: M:N threading | [12-internals/12.2-scheduler](12-internals/12.2-scheduler/) |
+| Рефлексия: reflect и interface{} под капотом | [12-internals/12.3-reflection](12-internals/12.3-reflection/) |
+| Кодогенерация: go generate, stringer, mockgen | [12-internals/12.4-codegen](12-internals/12.4-codegen/) |
+| Пакет unsafe | [12-internals/12.5-unsafe](12-internals/12.5-unsafe/) |
+
+---
+
+## Репозитории с задачами
+
+Каждый репозиторий — отдельный набор задач по теме. Делай форк, решай, отправляй Pull Request.
+
+| Репозиторий | Тема | Раздел курса |
+|-------------|------|-------------|
+| [go-course-tasks](https://github.com/Go-Courses-Tasks/go-course-tasks) | Основные задачи курса | Разделы 1–6 |
+| [go-course-tasks-closures](https://github.com/Go-Courses-Tasks/go-course-tasks-closures) | Замыкания и функции высшего порядка | [2.4-functions](02-basics/2.4-functions/) |
+| [go-course-tasks-context](https://github.com/Go-Courses-Tasks/go-course-tasks-context) | Контекст: отмена, таймауты, значения | [2.5-context](02-basics/2.5-context/) |
+| [go-course-tasks-errors](https://github.com/Go-Courses-Tasks/go-course-tasks-errors) | Обработка ошибок, wrapping, sentinel | [2.6-errors](02-basics/2.6-errors/) |
+| [go-course-tasks-concurrency](https://github.com/Go-Courses-Tasks/go-course-tasks-concurrency) | Задачи по конкурентности (channels, sync, patterns) | [04-concurrency](04-concurrency/) |
+| [go-course-tasks-postgres](https://github.com/Go-Courses-Tasks/go-course-tasks-postgres) | PostgreSQL: транзакции, изоляция, индексы | [05-infrastructure](05-infrastructure/) |
+| [go-course-tasks-redis](https://github.com/Go-Courses-Tasks/go-course-tasks-redis) | Redis: кеширование, Pub/Sub, Lua-скрипты | [11-distributed/11.2-caching](11-distributed/11.2-caching/) |
+| [go-course-tasks-kafka](https://github.com/Go-Courses-Tasks/go-course-tasks-kafka) | Kafka: продьюсеры, консьюмеры, consumer groups | [11-distributed/11.1-messaging](11-distributed/11.1-messaging/) |
+
+---
+
+## Что нужно для старта
+
+- Windows 10/11 с WSL2 и Ubuntu (инструкции — в главе [00-wsl-setup](00-wsl-setup/))
+- Go версии 1.23 или новее
+- VS Code с расширениями WSL и Go
+- Docker Desktop
+
+Проверь, что Go установлен правильно (в терминале Ubuntu):
 
 ```bash
 go version
-git --version
+# Должно показать: go version go1.23.x ...
 ```
 
-Важно: Go в Windows и Go в Ubuntu под WSL — две отдельные установки. Для этого курса проверяем Go именно в Ubuntu.
-
-## 2. Устанавливаем WSL и Ubuntu, если их ещё нет
-
-Если `wsl --list --verbose` уже показывает Ubuntu с версией `2`, переходите дальше.
-
-Если Ubuntu нет, откройте PowerShell **от имени администратора** и выполните:
-
-```powershell
-wsl --install -d Ubuntu
-```
-
-Перезагрузите компьютер, если Windows попросит. При первом запуске Ubuntu придумайте имя пользователя и пароль. При вводе пароля символы не показываются — так и должно быть.
-
-Если у Ubuntu в списке версия `1`, переключите её на WSL 2. Если имя отличается, например `Ubuntu-24.04`, подставьте имя из своего списка:
-
-```powershell
-wsl --set-version Ubuntu 2
-```
-
-## 3. Устанавливаем Git и Go в Ubuntu
-
-Установите Git и инструменты для скачивания Go. Уже установленные пакеты Ubuntu повторно ставить не будет:
-
-```bash
-sudo apt update
-sudo apt install -y git curl ca-certificates
-```
-
-Для курса нужна версия Go **1.23 или новее**. Если команда `go version` уже показывает такую версию, ничего устанавливать не нужно.
-
-Если Go не найден или версия ниже 1.23, выполните в Ubuntu. Команды скачивают последнюю версию Go с официального сайта и устанавливают её в домашнюю папку:
-
-```bash
-GO_VERSION="$(curl -fsSL https://go.dev/VERSION?m=text | head -n 1)"
-GO_ARCH="$(dpkg --print-architecture)"
-mkdir -p "$HOME/.local"
-curl -fsSL "https://go.dev/dl/${GO_VERSION}.linux-${GO_ARCH}.tar.gz" -o /tmp/go.tar.gz
-tar -xzf /tmp/go.tar.gz -C "$HOME/.local"
-echo 'export PATH="$HOME/.local/go/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-Проверьте версии:
-
-```bash
-git --version
-go version
-```
-
-В строке Go должна быть версия `1.23` или новее.
-
-## 4. Настраиваем VS Code
-
-Если VS Code ещё не установлен, установите его для Windows с [официального сайта](https://code.visualstudio.com/).
-
-В VS Code откройте раздел **Extensions** и установите расширение **WSL** от Microsoft. Затем в Ubuntu скачайте этот курс и откройте его:
-
-```bash
-cd ~
-git clone https://github.com/dlthemedia/go-course-wsl.git
-cd ~/go-course-wsl
-code .
-```
-
-Откроется VS Code, подключённый к Ubuntu. В левом нижнем углу будет написано `WSL: Ubuntu`. Установите расширение **Go** от Go Team at Google. Затем нажмите `Ctrl+Shift+P`, найдите `Go: Install/Update Tools` и установите предложенные инструменты.
-
-Храните учебные файлы в `~/go-course-wsl`, а не в `/mnt/c`: в папке Linux они обычно работают быстрее.
-
-## 5. Настраиваем Docker
-
-Если `docker --version` в PowerShell уже показал версию, откройте Docker Desktop и проверьте настройки ниже.
-
-Если Docker не установлен, скачайте и установите [Docker Desktop для Windows](https://www.docker.com/products/docker-desktop/).
-
-В Docker Desktop откройте **Settings**:
-
-1. В **General** включите **Use the WSL 2 based engine**.
-2. В **Resources → WSL Integration** включите свою Ubuntu.
-3. Нажмите **Apply & Restart** и дождитесь запуска Docker Desktop.
-
-В Ubuntu проверьте Docker:
-
-```bash
-docker --version
-docker compose version
-docker run hello-world
-```
-
-Последняя команда скачает небольшой тестовый образ и запустит его. Сообщение `Hello from Docker!` означает, что Docker работает.
-
-Установите [Postman](https://www.postman.com/downloads/) для Windows или проверьте, что он уже есть в меню «Пуск». Он понадобится позже для проверки Go-сервера. Сейчас открывать Postman не нужно.
-
-## 6. Проверяем Go на примере
-
-Если курс уже скачан, откройте его в VS Code из Ubuntu:
-
-```bash
-cd ~/go-course-wsl
-code .
-```
-
-Откройте встроенный терминал VS Code (**Terminal → New Terminal**) и выполните:
-
-```bash
-go run .
-```
-
-Должно появиться:
-
-```text
-Hello, Go!
-```
+Если видишь версию — всё готово. Начинай с главы 0, затем иди по разделам по порядку.

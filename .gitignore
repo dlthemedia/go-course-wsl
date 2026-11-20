@@ -1,0 +1,26 @@
+# Скомпилированные бинарники
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Бинарник для macOS/Windows-проектов под WSL (выдаёт `go build`)
+go-course-wsl
+
+# Папки с тестовыми данными
+/testdata/
+
+# Файлы окружения (секреты, пароли)
+.env
+.env.local
+
+# Папка с зависимостями (Go сам их скачает)
+vendor/
+
+# Папки IDE
+.idea/
+.vscode/
+
+# Системные файлы macOS
+.DS_Store

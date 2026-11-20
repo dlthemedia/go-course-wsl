@@ -1,0 +1,29 @@
+# Не копируем в Docker-образ:
+
+# Папка с зависимостями (Go скачает сам)
+vendor/
+
+# Скомпилированные файлы
+*.exe
+bin/
+
+# Файлы IDE
+.idea/
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Документация и README
+*.md
+docs/
+
+# Тестовые данные
+*_test.go
+testdata/
+
+# Локальные настройки
+.env
+.env.local
+docker-compose.override.yml
