@@ -238,26 +238,77 @@ go env        # выведет все настройки путей Go
 
 ## Первые шаги: работа с проектом
 
-### Создание модуля (один проект)
+### Где хранить свой код
 
-Забудь про папку `src`. Создавай проект где угодно:
+Папка `~/go-course-wsl` - это сам курс. Ты обновляешь её командой `git pull`, поэтому свой код внутри неё не создавай. Для практики заведи отдельную папку:
 
 ```bash
+mkdir -p ~/go-practice
+cd ~/go-practice
+```
+
+Все проекты и задания из курса создавай внутри `~/go-practice`.
+
+Ниже в этом разделе - объяснение с примерами. Их можно повторить для тренировки, но это не обязательно. Обязательная практика - в блоке «Задания» в конце урока.
+
+### Создание модуля (один проект)
+
+Забудь про папку `src`. Проект может лежать где угодно:
+
+```bash
+cd ~/go-practice
 mkdir my-project && cd my-project
 go mod init github.com/yourname/my-project
 ```
 
 Появится файл `go.mod`. Это паспорт твоего проекта - в нём написано название модуля и версия Go.
 
+`github.com/yourname/my-project` - это просто имя модуля. Вместо `yourname` можно написать свой ник на GitHub. Пока ты ничего не публикуешь, имя может быть любым, например просто `my-project`.
+
 ### Режим рабочего пространства (для нескольких проектов)
 
 Если у тебя много маленьких проектов в одной папке (как на этом курсе), используй `go work`. Это позволит редактору видеть все проекты сразу, без ошибок в импортах.
 
+Важно: `go work use` подключает только **существующие** папки, в которых уже есть свой `go.mod`. Поэтому сначала создаём модули, потом рабочее пространство:
+
 ```bash
+cd ~/go-practice
 mkdir go-school && cd go-school
+
+mkdir lesson1 lesson2
+(cd lesson1 && go mod init lesson1)
+(cd lesson2 && go mod init lesson2)
+
 go work init
 go work use ./lesson1 ./lesson2
 ```
+
+Команда в скобках `(cd lesson1 && go mod init lesson1)` заходит в папку, создаёт там `go.mod` и сама возвращается обратно.
+
+Проверь результат:
+
+```bash
+cat go.work
+```
+
+Должно получиться примерно так (версия Go может отличаться):
+
+```text
+go 1.23
+
+use (
+	./lesson1
+	./lesson2
+)
+```
+
+Если забыть создать папки или `go.mod` в них, будет ошибка:
+
+```text
+go: directory lesson1 does not exist
+```
+
+Как это использовать на практике, разберём в задании 2.
 
 ### Магическая команда go mod tidy
 
@@ -271,18 +322,81 @@ go mod tidy
 
 ## Задания
 
+Все задания делай в папке `~/go-practice`.
+
 ### Задание 1 - Первая программа
 
-Создай папку `hello-go` через консоль, инициализируй модуль и создай файл `main.go`.
+Создай папку и модуль:
 
-Открой [`tasks/task01-hello`](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/01-intro/1.1-setup/tasks/task01-hello) и выполни инструкции внутри файла `main.go`.
+```bash
+cd ~/go-practice
+mkdir hello-go && cd hello-go
+go mod init github.com/yourname/hello-go
+code .
+```
 
-Что должно получиться в итоге: запустишь `go run main.go` и увидишь в терминале `Hello, Go!`
+Откроется VS Code. Создай файл `main.go` и вставь в него:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, Go!")
+}
+```
+
+Сохрани файл (`Ctrl+S`) и запусти в терминале:
+
+```bash
+go run .
+```
+
+Что должно получиться: в терминале появится `Hello, Go!`
+
+Шаблон с подсказками: [`tasks/task01-hello`](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/01-intro/1.1-setup/tasks/task01-hello).
 
 ### Задание 2 - Рабочее пространство
 
-Создай `go work` из двух модулей, где один вызывает функцию из другого.
+Создай `go work` из двух модулей, где `module-a` вызывает функцию из `module-b`.
 
-Открой [`tasks/task02-workspace`](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/01-intro/1.1-setup/tasks/task02-workspace) и выполни инструкции внутри.
+1. Создай папки и модули:
 
-Что должно получиться: оба модуля видят друг друга без ошибок, программа печатает приветствие.
+```bash
+cd ~/go-practice
+mkdir workspace && cd workspace
+mkdir module-a module-b
+(cd module-a && go mod init github.com/yourname/module-a)
+(cd module-b && go mod init github.com/yourname/module-b)
+```
+
+2. Подключи оба модуля к рабочему пространству:
+
+```bash
+go work init
+go work use ./module-a ./module-b
+```
+
+3. Открой папку в VS Code:
+
+```bash
+code .
+```
+
+4. Создай файл `module-b/hello.go` и напиши в нём функцию `SayHello`, которая возвращает строку с приветствием. Первая строка файла - `package moduleb`.
+
+Имя функции начинается с большой буквы. В Go это значит, что функцию можно вызвать из другого пакета. Функции с маленькой буквы видны только внутри своего пакета.
+
+5. Создай файл `module-a/main.go`, импортируй пакет `github.com/yourname/module-b` и напечатай результат `moduleb.SayHello()`.
+
+6. Запусти:
+
+```bash
+cd module-a
+go run .
+```
+
+Что должно получиться: программа печатает приветствие из `module-b`, без ошибок про импорт.
+
+Шаблон с подсказками: [`tasks/task02-workspace`](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/01-intro/1.1-setup/tasks/task02-workspace).
