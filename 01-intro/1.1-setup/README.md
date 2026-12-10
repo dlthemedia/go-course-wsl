@@ -18,7 +18,7 @@
 
 **VS Code** - легче, но нужно поставить официальное расширение Go (от Google).
 После установки нажми `Ctrl+Shift+P` > `Go: Install/Update Tools` и выбери все инструменты.
-Без этого не будет работать даже переход к определению функции.
+Переход к определению заработает и без этого шага: расширение само установит `gopls` при первом запуске. Команда выше нужна, чтобы поставить остальные инструменты - отладчик `dlv` и линтеры.
 
 ---
 
@@ -44,7 +44,7 @@
 brew install go
 ```
 
-Проверка: введи в терминале `go version`. Должна показаться версия 1.22 или новее.
+Проверка: введи в терминале `go version`. Должна показаться версия 1.23 или новее.
 
 Ссылка: [go.dev/dl](https://go.dev/dl) - если ставить вручную через `.pkg`.
 
@@ -124,12 +124,21 @@ wsl --install
 
 Все команды теперь выполняем в терминале Ubuntu (не в PowerShell!).
 
+Пакет `golang-go` из репозитория Ubuntu ставить не нужно: в Ubuntu 24.04 это старая версия 1.22, а курсу нужна 1.23 или новее. Ставим свежий Go из официального архива - та же установка, что в [главе 0](../../00-wsl-setup/), там каждый шаг объяснён:
+
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install golang-go -y
+sudo apt update
+sudo apt install -y git curl ca-certificates
+GO_VERSION="$(curl -fsSL https://go.dev/VERSION?m=text | head -n 1)"
+GO_ARCH="$(dpkg --print-architecture)"
+mkdir -p "$HOME/.local"
+curl -fsSL "https://go.dev/dl/${GO_VERSION}.linux-${GO_ARCH}.tar.gz" -o /tmp/go.tar.gz
+tar -xzf /tmp/go.tar.gz -C "$HOME/.local"
+echo 'export PATH="$HOME/.local/go/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
-Проверка: `go version`
+Проверка: `go version` - должна показаться версия 1.23 или новее.
 
 #### 3. Docker Desktop (версия для Windows)
 
@@ -152,7 +161,7 @@ sudo apt install golang-go -y
 Если используешь GoLand, он умеет работать с WSL из коробки.
 
 Скачай [GoLand для Windows](https://jetbrains.com).
-При создании проекта выбери тип `GOROOT: WSL (Ubuntu)` - редактор сам найдёт путь к Go внутри Linux.
+При создании проекта выбери тип `GOROOT: WSL (Ubuntu)`. Если редактор не нашёл Go сам, укажи путь к нему внутри Linux - `~/.local/go`.
 
 **Почему мы не ставим Go просто в Windows?**
 
@@ -168,7 +177,7 @@ sudo apt install golang-go -y
 
 **Вариант А: Быстрый (через Snap)**
 
-Идеально для Ubuntu, Mint и Debian. Snap сам следит за обновлениями.
+Проще всего для Ubuntu: snap уже предустановлен и сам следит за обновлениями. В Mint и Debian snap нужно сначала включить - если этого не сделано, используй вариант Б.
 
 ```bash
 sudo snap install --classic go
@@ -199,8 +208,10 @@ export PATH=$PATH:/usr/local/go/bin
 
 В Linux Docker работает нативно и максимально быстро. Не используй Desktop-версию (она тяжёлая), ставь Docker Engine.
 
+Пакеты `docker.io` и `docker-compose` из репозитория Ubuntu не подходят: Docker называет их неофициальными, а `docker-compose` - это устаревшая первая версия Compose без команды `docker compose`. Установи пакеты из репозитория Docker по [официальной инструкции](https://docs.docker.com/engine/install/ubuntu/):
+
 ```bash
-sudo apt update && sudo apt install docker.io docker-compose -y
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 sudo usermod -aG docker $USER  # чтобы не писать sudo перед каждой командой docker
 ```
 
@@ -229,9 +240,9 @@ export PATH=$PATH:$(go env GOPATH)/bin
 После установки выполни эти команды. Все три должны работать без ошибок:
 
 ```bash
-go version    # покажет версию 1.22+
+go version    # покажет версию 1.23+
 docker ps     # покажет пустой список контейнеров (не ошибку)
-go env        # выведет все настройки путей Go
+go env        # выведет все настройки Go (GOPATH, GOROOT и другие)
 ```
 
 ---
@@ -302,11 +313,13 @@ use (
 )
 ```
 
-Если забыть создать папки или `go.mod` в них, будет ошибка:
+Если забыть создать папку, будет ошибка:
 
 ```text
 go: directory lesson1 does not exist
 ```
+
+А если папка есть, но в ней нет `go.mod`, ошибки не будет: команда завершится успешно, но папку не подключит. Поэтому после `go work use` загляни в `go.work`.
 
 Как это использовать на практике, разберём в задании 2.
 
