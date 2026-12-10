@@ -11,7 +11,7 @@ import (
 // LinkService - бизнес-логика сервиса сокращения ссылок.
 type LinkService struct {
 	repo repository.LinkRepository
-	// TODO: добавь поле cache для Redis
+	// TODO: добавь поле cache для Redis и передавай его в NewLinkService вторым параметром
 }
 
 // NewLinkService создаёт сервис с внедрёнными зависимостями.
