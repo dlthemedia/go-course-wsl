@@ -314,4 +314,4 @@ go run main.go
 
 Открой [`tasks/task02/main.go`](https://github.com/Go-Courses-Tasks/go-course-tasks/blob/main/02-basics/2.2-control-flow/tasks/task02/main.go). Используй `for range` по строке и `switch` для проверки символа.
 
-Ожидаемый вывод для строки `"Привет мир"`: `Гласных букв: 4`
+Ожидаемый вывод для строки `"Привет мир"`: `Гласных букв: 3`
