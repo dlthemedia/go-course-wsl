@@ -146,7 +146,7 @@ SQLSTATE: 40P01
    }
    ```
 
-Deadlock по `serialization_failure` (`40001`) тоже обычно ретраят - см. дальше.
+Ошибку `serialization_failure` (`40001`) - это не deadlock, а отказ транзакции на уровне SERIALIZABLE - тоже обычно ретрают. См. дальше.
 
 ---
 

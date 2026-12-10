@@ -62,7 +62,7 @@ SELECT xmin, xmax, id, name FROM users LIMIT 3;
 
 Если обновление не трогает индексируемых колонок, Postgres может положить новую версию в ту же страницу и не обновлять индексы. Это называется HOT (Heap-Only Tuple) update. Быстро.
 
-Если на странице нет места или обновляются индексы - версия ложится в другую страницу, индексы перестраиваются. Дороже.
+Если на странице нет места или обновляются индексируемые колонки - версия ложится в другую страницу, и в каждый индекс добавляется запись на новую версию. Дороже.
 
 ---
 
@@ -110,7 +110,7 @@ LIMIT 10;
 - `PLAIN` - без TOAST (только для типов, которые всегда малы: `int`, `bool`).
 - `EXTERNAL` - вынос в TOAST, без сжатия.
 - `EXTENDED` - сжатие + TOAST (дефолт для `text`, `jsonb`).
-- `MAIN` - пытаемся держать в основной строке, крайний случай - TOAST без сжатия.
+- `MAIN` - сжатие, значение стараются держать в основной строке; вынос в TOAST (тоже со сжатием) - только если строка иначе не помещается.
 
 Меняется `ALTER TABLE t ALTER COLUMN c SET STORAGE EXTERNAL`.
 
@@ -153,7 +153,7 @@ WAL - основа репликации. Мастер пишет WAL, репли
 
 ## 6. TXID и transaction wraparound
 
-Идентификатор транзакции - 32-битное число. Кажется много (~4 млрд), но нагруженная БД с десятками тысяч TPS вырабатывает его за несколько недель/месяцев.
+Идентификатор транзакции - 32-битное число. Кажется много (~4 млрд), но при 10 000 транзакций в секунду 2 млрд идентификаторов набегают примерно за 2,5 суток.
 
 Когда счётчик переполняется, старая транзакция с большим `xmin` внезапно становится "из будущего" с точки зрения новой - и строки исчезают из видимости. Это **transaction wraparound**, катастрофический баг.
 
@@ -304,12 +304,12 @@ CREATE TABLE good (
 
 ## Что дальше
 
-Остальные файлы курса будут добавлены следующими проходами. По темам:
+Остальные файлы раздела - в [карте раздела](./README.md):
 
-- `data-types.md` - числа, строки, JSON/JSONB, массивы, даты, enum.
-- `bulk-io.md` - COPY, batch, JSONB-трюки, почему 100k отдельных INSERT это плохо.
-- `partitions-and-views.md` - партиционирование, materialized view, recursive CTE.
-- `locks-and-async.md` - advisory locks, SKIP LOCKED (очереди), LISTEN/NOTIFY.
-- `monitoring.md` - pg_stat_activity, pg_stat_statements, долгие запросы, размеры.
+- [`data-types.md`](./data-types.md) - числа, строки, JSON/JSONB, массивы, даты, enum.
+- [`bulk-io.md`](./bulk-io.md) - COPY, batch, JSONB-трюки, почему 100k отдельных INSERT это плохо.
+- [`partitions-and-views.md`](./partitions-and-views.md) - партиционирование, materialized view, recursive CTE.
+- [`locks-and-async.md`](./locks-and-async.md) - advisory locks, SKIP LOCKED (очереди), LISTEN/NOTIFY.
+- [`monitoring.md`](./monitoring.md) - pg_stat_activity, pg_stat_statements, долгие запросы, размеры.
 
 Практика по MVCC и продвинутым вещам: [`05-advanced/`](https://github.com/Go-Courses-Tasks/go-course-tasks-postgres/tree/main/05-advanced) в `go-course-tasks-postgres`.
