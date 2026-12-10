@@ -28,7 +28,7 @@
 - равенство: `=`, `IN`
 - неравенство: `<`, `<=`, `>`, `>=`
 - сортировку: `ORDER BY col`
-- ведущий префикс у `LIKE`: `LIKE 'foo%'` - работает, `LIKE '%foo'` - нет
+- ведущий префикс у `LIKE`: `LIKE 'foo%'` - работает, если база создана с локалью `C` или индекс построен с классом операторов `text_pattern_ops`; `LIKE '%foo'` - нет
 
 Подходит для 90% случаев. Если не знаешь, какой индекс ставить - ставь B-tree.
 
@@ -95,7 +95,8 @@ CREATE INDEX idx ON orders(user_id, created_at DESC);
 
 Не работает (как хотелось бы) для:
 - `WHERE created_at > '2024-01-01'` - ведущая колонка `user_id` не в условии
-- `WHERE created_at = X AND user_id = Y` - формально работает, но с лишними проверками
+
+Порядок условий в тексте запроса роли не играет: `WHERE created_at = X AND user_id = Y` даёт тот же план, что и `WHERE user_id = Y AND created_at = X`. Левостороннее правило - про порядок колонок в индексе, а не про текст запроса.
 
 Правило: **ведущая колонка - та, по которой чаще всего фильтруешь точно**.
 
@@ -183,11 +184,13 @@ CREATE INDEX idx ON orders(created_at);  -- ASC по умолчанию
 SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;
 ```
 
-Работает - Postgres умеет читать B-tree задом наперёд. Но в композитном индексе `(a ASC, b DESC)` запрос `ORDER BY a DESC, b ASC` уже просит "задом наперёд" обе колонки, и planner может отказаться.
+Работает - Postgres умеет читать B-tree задом наперёд.
 
-Лечится явным:
+В композитном индексе направления должны совпадать с запросом во всех колонках или быть противоположными во всех. Индекс `(a ASC, b DESC)` подходит и для `ORDER BY a ASC, b DESC`, и для `ORDER BY a DESC, b ASC` (его прочитают задом наперёд). А вот `ORDER BY a ASC, b ASC` не совпадает ни с прямым, ни с обратным порядком - появится отдельная сортировка.
+
+Лечится индексом, направления которого повторяют запрос:
 ```sql
-CREATE INDEX idx ON orders(user_id ASC, created_at DESC);
+CREATE INDEX idx ON orders(user_id ASC, created_at DESC); -- для ORDER BY user_id ASC, created_at DESC
 ```
 
 ### `ORDER BY ... LIMIT N` - частая ловушка
@@ -216,13 +219,13 @@ LIMIT 10;
 Даже если индекс есть, planner может его не использовать. Почему:
 
 1. **Функция от колонки.** `WHERE lower(email) = 'x'` - обычный индекс по `email` не работает. Нужен expression index.
-2. **Неявное приведение типов.** `WHERE id = '42'` (строка в числовом поле) - индекс по `id` может не использоваться.
+2. **Приведение типа или функция у самой колонки.** `WHERE created_at::date = '2024-01-01'` - обычный индекс по `created_at` не используется. А вот нетипизированный литерал в `WHERE id = '42'` PostgreSQL сам приведёт к типу колонки, индекс останется.
 3. **Ведущий wildcard.** `LIKE '%foo'` - B-tree не поможет. Нужен trigram-индекс через `pg_trgm`.
 4. **Низкая селективность.** Если запрос возвращает 40% строк - planner выберет Seq Scan, и будет прав.
 5. **Маленькая таблица.** До 1000 строк планировщик почти всегда берёт Seq Scan.
 6. **Устаревшая статистика.** `ANALYZE` давно не гонялся, planner думает, что таблица маленькая - хотя там миллионы.
 7. **`OR` на разные колонки.** `WHERE a = 1 OR b = 2` с индексами на `a` и на `b` - planner иногда делает два index scan и объединяет через Bitmap Or, но не всегда.
-8. **Много NULL и `IS NULL`.** Обычный индекс NULL не хранит, для `IS NULL` - partial index по `WHERE col IS NULL`.
+8. **Много NULL.** Обычный B-tree хранит NULL, так что по условию `IS NULL` индекс работает. Но если NULL - почти все строки, условие невыборочное, и planner справедливо выберет Seq Scan.
 
 Диагностика - всегда через `EXPLAIN ANALYZE`.
 
@@ -243,7 +246,7 @@ SELECT * FROM orders WHERE user_id = 123 ORDER BY created_at DESC LIMIT 10;
 ```
 Limit  (cost=0.43..8.47 rows=10 width=48) (actual time=0.023..0.045 rows=10 loops=1)
   Buffers: shared hit=4
-  ->  Index Scan Backward using idx_orders_user_created on orders
+  ->  Index Scan using idx_orders_user_created on orders
         (cost=0.43..805.43 rows=1000 width=48)
         (actual time=0.022..0.043 rows=10 loops=1)
         Index Cond: (user_id = 123)

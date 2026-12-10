@@ -120,6 +120,11 @@ fmt.Println(p.Name, p.Price)
 ### Пример 2. Нулевые значения
 
 ```go
+type Settings struct {
+    Theme    string
+    FontSize int
+}
+
 var s Settings // все поля получат нулевые значения
 fmt.Printf("before: %+v\n", s)
 
@@ -137,10 +142,10 @@ type Customer struct {
 }
 
 c := Customer{
-	Name: "Mira",
-	Address: Address{City: "Kazan", Street: "Baumana"},
+    Name:    "Mira",
+    Address: Address{City: "Kazan"},
 }
-fmt.Println(c.Name, "-", c.Address.City, c.Address.Street)
+fmt.Println(c.Name, "-", c.Address.City)
 ```
 
 ### Пример 4. Embedding
@@ -194,6 +199,6 @@ go run main.go
 
 Открой [`tasks/task01/main.go`](https://github.com/Go-Courses-Tasks/go-course-tasks/blob/main/03-types/3.1-structs/tasks/task01/main.go). Создай структуру `Profile` с полями Name, Age, IsActive. Заполни TODO и запусти.
 
-### Задание 2 - Вложенный адрес
+### Задание 2 - Нулевые значения
 
-Открой [`tasks/task02/main.go`](https://github.com/Go-Courses-Tasks/go-course-tasks/blob/main/03-types/3.1-structs/tasks/task02/main.go). Создай вложенные структуры Address и Employee. Заполни TODO и запусти.
+Открой [`tasks/task02/main.go`](https://github.com/Go-Courses-Tasks/go-course-tasks/blob/main/03-types/3.1-structs/tasks/task02/main.go). Объяви структуру `AppConfig` с полями Host (string), Port (int), Debug (bool) и переменную `var cfg AppConfig` без инициализации. Заполни TODO и запусти: каждое поле должно получить нулевое значение.

@@ -194,13 +194,14 @@ if err := r.Get(ctx, id); err != nil {
 Если `b == 0`, верни ошибку.  
 В `main` вызови функцию с корректным и некорректным входом.
 
-### Задача 2. Sentinel error
+### Задача 2. Проверка пустого имени
 
 Файлы: [tasks/task02/](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/03-types/3.4-errors/tasks/task02)  
 
-Объяви `var ErrOutOfStock = errors.New("out of stock")`.  
-Напиши функцию `buyItem(count int) error`, которая возвращает `ErrOutOfStock`, если `count == 0`.  
-В `main` обработай этот случай через `errors.Is`.
+Напиши функцию `createUser(name string) error`.  
+Если `name == ""`, верни `errors.New("name is empty")`.  
+Иначе выведи `user created: <name>` и верни `nil`.  
+В `main` вызови функцию с именем и с пустой строкой, ошибку выведи в формате `error: <ошибка>`.
 
 ---
 

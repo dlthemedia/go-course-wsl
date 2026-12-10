@@ -127,11 +127,10 @@ Graceful shutdown через `server.Shutdown(ctx)` позволяет:
 
 📂 Задание: [tasks/task01/](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/05-infrastructure/5.1-http/tasks/task01)  
 
-### Задание 2. JSON endpoint с валидацией
+### Задание 2. Path-параметры
 
-Сделай endpoint `POST /api/v1/orders`, который:
-- принимает JSON `{"item":"...","quantity":N}`;
-- валидирует входные данные (пустой item > 400);
-- при успехе возвращает `201` с JSON-ответом.
+Добавь маршрут `GET /api/v1/users/{id}`, который:
+- достаёт `id` через `r.PathValue("id")`;
+- возвращает `200` с JSON `{"user_id":"<id>"}`.
 
 📂 Задание: [tasks/task02/](https://github.com/Go-Courses-Tasks/go-course-tasks/tree/main/05-infrastructure/5.1-http/tasks/task02)  

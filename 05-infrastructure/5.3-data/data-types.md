@@ -41,7 +41,7 @@ name text CHECK (length(name) BETWEEN 1 AND 100)
 
 Поиск:
 - `=` - точное сравнение.
-- `LIKE 'foo%'` - ведущий префикс, использует B-tree.
+- `LIKE 'foo%'` - ведущий префикс, использует B-tree, если база создана с локалью `C` или индекс построен с классом операторов `text_pattern_ops`: `CREATE INDEX ... ON t (col text_pattern_ops)`.
 - `LIKE '%foo%'` - full-scan без trigram-индекса (расширение `pg_trgm`).
 - `ILIKE` - case-insensitive вариант.
 - `~`, `~*` - регулярные выражения (дороже `LIKE`).
@@ -92,7 +92,7 @@ age(created_at)               -- сколько времени прошло
 `uuid` - 16 байт. Частый выбор для distributed-систем, где нельзя генерировать `bigint` из одного источника.
 
 ```sql
-id uuid PRIMARY KEY DEFAULT gen_random_uuid()  -- нужен pgcrypto
+id uuid PRIMARY KEY DEFAULT gen_random_uuid()  -- встроенная функция с PG 13 (в более старых версиях нужно расширение pgcrypto)
 ```
 
 Минусы по сравнению с `bigint`:
@@ -211,7 +211,7 @@ CREATE TABLE orders (
 
 Минусы:
 - Добавить новое значение - `ALTER TYPE ... ADD VALUE`. Нельзя откатить в транзакции (в старых версиях PG).
-- Удалить или переименовать значение - **нельзя**. Только пересоздавать тип и мигрировать.
+- Удалить значение - **нельзя**. Только пересоздавать тип и мигрировать. Переименовать можно: `ALTER TYPE ... RENAME VALUE 'old' TO 'new'` (с PG 10).
 - Сортировка идёт в порядке объявления, а не алфавита.
 
 Альтернатива - `text` + `CHECK`:

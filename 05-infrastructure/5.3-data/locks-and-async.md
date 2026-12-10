@@ -15,15 +15,15 @@
 | `ACCESS SHARE` | SELECT | только ACCESS EXCLUSIVE |
 | `ROW SHARE` | SELECT FOR UPDATE/SHARE | EXCLUSIVE, ACCESS EXCLUSIVE |
 | `ROW EXCLUSIVE` | INSERT, UPDATE, DELETE | SHARE и выше |
-| `SHARE` | CREATE INDEX (без CONCURRENTLY) | ROW EXCLUSIVE и выше |
 | `SHARE UPDATE EXCLUSIVE` | VACUUM, ANALYZE, CREATE INDEX CONCURRENTLY | сам с собой |
+| `SHARE` | CREATE INDEX (без CONCURRENTLY) | ROW EXCLUSIVE и выше |
 | `SHARE ROW EXCLUSIVE` | некоторые `ALTER TABLE` | всё, кроме ACCESS SHARE |
-| `EXCLUSIVE` | REFRESH MV (без CONCURRENTLY) | всё, кроме ACCESS SHARE |
-| `ACCESS EXCLUSIVE` | DROP TABLE, TRUNCATE, большинство ALTER | **всё, включая SELECT** |
+| `EXCLUSIVE` | REFRESH MATERIALIZED VIEW CONCURRENTLY | всё, кроме ACCESS SHARE |
+| `ACCESS EXCLUSIVE` | DROP TABLE, TRUNCATE, REFRESH MATERIALIZED VIEW (без CONCURRENTLY), большинство ALTER | **всё, включая SELECT** |
 
 Практические выводы:
 - Обычные SELECT и DML не мешают друг другу (разные строки).
-- `ALTER TABLE ... ADD COLUMN DEFAULT ...` раньше был `ACCESS EXCLUSIVE` - вся таблица стоит. С PG 11 для дефолта без `VOLATILE` функции - моментально.
+- `ALTER TABLE ... ADD COLUMN DEFAULT ...` и сейчас берёт `ACCESS EXCLUSIVE`. Но с PG 11, если дефолт - не `VOLATILE`-функция, таблицу не нужно переписывать, и блокировка держится мгновенно. Для `VOLATILE`-функции (например `now()`) таблицу переписывают - вся таблица стоит.
 - `CREATE INDEX` без `CONCURRENTLY` блокирует запись. В проде - всегда `CONCURRENTLY`.
 - `REFRESH MATERIALIZED VIEW` без `CONCURRENTLY` блокирует чтение.
 
@@ -196,7 +196,7 @@ for {
 
 ### Ограничения
 
-- **Payload до 8000 байт** (лимит по умолчанию, настраивается).
+- **Payload до 8000 байт** (жёсткий предел: более длинный сервер отклоняет с ошибкой `payload string too long`).
 - **Нет персистентности.** Если слушатель отвалился - пропустил сообщения.
 - **Bound to connection.** Если соединение в пуле возвращается - подписка теряется. Нужен dedicated connection.
 - **Не масштабируется на миллионы сообщений** - это не Kafka.
@@ -243,7 +243,7 @@ Outbox:
 6. Как `LISTEN/NOTIFY` использует pgx для pub/sub?
 7. Какие ограничения у NOTIFY (размер, персистентность)?
 8. Что такое outbox и какую проблему распределённых систем он решает?
-9. Почему `ALTER TABLE ADD COLUMN DEFAULT ...` раньше блокировал, а теперь - не всегда?
+9. Почему `ALTER TABLE ADD COLUMN DEFAULT ...` раньше переписывал всю таблицу, а с PG 11 - не всегда?
 10. Когда `CREATE INDEX` стоит делать `CONCURRENTLY`?
 
 ---

@@ -90,7 +90,7 @@ WHERE blocked.wait_event_type = 'Lock';
 
 ## 3. Медленные запросы исторически - pg_stat_statements
 
-Расширение (стандартное, обычно уже включено):
+Расширение (стандартное; чтобы оно заработало, библиотеку нужно добавить в `shared_preload_libraries` и перезапустить PostgreSQL - пример конфига в конце файла):
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
@@ -244,19 +244,20 @@ SELECT
     application_name,
     client_addr,
     state,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), sent_lsn))  AS send_lag,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), write_lsn)) AS write_lag,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), flush_lsn)) AS flush_lag,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS replay_lag
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), sent_lsn))  AS send_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), write_lsn)) AS write_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), flush_lsn)) AS flush_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS replay_bytes
 FROM pg_stat_replication;
 ```
 
 Полезные поля:
 - `state` - `streaming` - ок, `catchup` - догоняет.
-- `replay_lag` - на сколько байт WAL реплика отстала от мастера.
+- `replay_bytes` - вычислили сами: на сколько байт WAL реплика отстала от мастера.
+- `replay_lag` - встроенная колонка `pg_stat_replication`: на сколько **времени** (тип `interval`) реплика отстала.
 - `sync_state` - `sync`/`async` (в синхронной репликации мастер ждёт flush на реплике перед commit'ом).
 
-На мониторинге прода: alert по `replay_lag > 100MB` или по задержке в секундах.
+На мониторинге прода: alert по `replay_bytes > 100MB` или по `replay_lag` в секундах.
 
 ---
 
