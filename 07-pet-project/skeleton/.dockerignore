@@ -1,0 +1,22 @@
+# Не копируем в Docker-образ:
+
+# Скомпилированные файлы
+bin/
+*.exe
+
+# Файлы IDE
+.idea/
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Документация
+*.md
+docs/
+
+# Локальные настройки
+.env
+.env.local
+docker-compose.override.yml

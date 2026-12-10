@@ -1,4 +1,4 @@
-.PHONY: run test build migrate lint docker-up docker-down
+.PHONY: run test build migrate lint docker-up docker-up-all docker-down logs
 
 # Запустить сервис локально (нужны запущенные db и redis)
 run:
@@ -12,10 +12,10 @@ test:
 build:
 	go build -o bin/shortener ./cmd/shortener/
 
-# Запустить миграцию (нужен psql)
+# Выполнить миграцию ещё раз (psql не нужен: запрос идёт внутри контейнера db).
+# При первом старте контейнера миграция применяется сама
 migrate:
-	psql "postgres://user:password@localhost:5432/shortener?sslmode=disable" \
-		-f migrations/001_create_links.sql
+	docker compose exec -T db psql -U user -d shortener -f /docker-entrypoint-initdb.d/001_create_links.sql
 
 # Запустить линтер
 lint:

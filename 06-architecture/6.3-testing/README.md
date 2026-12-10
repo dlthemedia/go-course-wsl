@@ -63,7 +63,7 @@ func TestAdd(t *testing.T) {
 
 ## Моки: подменяем зависимости в тестах
 
-Помни интерфейс `OrderRepository` из раздела 6.2? Он позволяет создать "поддельный" репозиторий специально для тестов:
+Представим интерфейс `OrderRepository` - как `UserRepository` из раздела 6.2, только для заказов. Он позволяет создать "поддельный" репозиторий специально для тестов:
 
 ```go
 type mockOrderRepository struct {
@@ -78,7 +78,7 @@ func (m *mockOrderRepository) Save(order domain.Order) (domain.Order, error) {
 // ... остальные методы интерфейса
 ```
 
-Теперь тест для сервиса не нужна база данных:
+Теперь для теста сервиса не нужна база данных:
 
 ```go
 func TestCreateOrder(t *testing.T) {

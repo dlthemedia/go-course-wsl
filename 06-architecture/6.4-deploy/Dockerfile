@@ -1,6 +1,6 @@
 # Этап 1: сборка бинарника
 # Используем официальный образ Go на базе Alpine Linux (маленький)
-FROM golang:1.23-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 WORKDIR /app
 

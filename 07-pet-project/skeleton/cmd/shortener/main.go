@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-
 	// TODO: импортируй свои пакеты когда реализуешь их:
 	// "github.com/yourname/shortener/internal/handler"
 	// "github.com/yourname/shortener/internal/repository"
@@ -17,11 +16,12 @@ func main() {
 	// TODO: загрузи конфиг
 	// cfg := config.Load()
 
-	// TODO: подключись к PostgreSQL
-	// db, err := pgx.Connect(context.Background(), cfg.DatabaseURL)
+	// TODO: подключись к PostgreSQL через пул соединений
+	// (репозиторий из skeleton/internal/repository ждёт *pgxpool.Pool, а pgx.Connect вернул бы *pgx.Conn)
+	// db, err := pgxpool.New(context.Background(), cfg.DatabaseURL)
 
 	// TODO: подключись к Redis
-	// rdb := cache.NewRedis(cfg.RedisURL)
+	// rdb, err := cache.NewRedis(cfg.RedisURL)
 
 	// TODO: собери слои зависимостей
 	// repo := repository.NewLinkRepository(db)
