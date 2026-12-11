@@ -52,7 +52,7 @@ go tool pprof http://localhost:6060/debug/pprof/goroutine
 ```
 (pprof) top10          # топ 10 самых "дорогих" функций
 (pprof) list myFunc    # показать построчно сколько времени в myFunc
-(pprof) web            # открыть flame graph в браузере (нужен graphviz)
+(pprof) web            # открыть граф вызовов в браузере (нужен graphviz)
 ```
 
 **Flame graph** - самый наглядный способ. Ширина полосы = время. Смотришь на самые широкие "плато" - это и есть узкие места.
@@ -142,9 +142,11 @@ go tool pprof http://localhost:6060/debug/pprof/profile?seconds=10
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `09-performance/9.2-profiling/tasks/`.
+
 ### Задание 1 - Найди утечку горутин
 
-В `tasks/task01/` есть HTTP-сервер. Нагрузи его через `hey` или `wrk`, сними профиль горутин (`/debug/pprof/goroutine`), найди и исправь утечку.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/09-performance/9.2-profiling/tasks/task01/) есть HTTP-сервер. Нагрузи его через `hey` или `wrk`, сними профиль горутин (`/debug/pprof/goroutine`), найди и исправь утечку.
 
 ### Задание 2 - Flame graph
 

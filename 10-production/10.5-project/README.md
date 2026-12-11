@@ -36,4 +36,4 @@ tasks/task01/
 └── docker-compose.yml
 ```
 
-Открой `tasks/task01/`.
+Открой [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.5-project/tasks/task01/). В шаблоне заготовлены `cmd/`, `internal/` и `go.mod` с TODO в каждом файле; `Dockerfile` и `docker-compose.yml` создай сам (образ - по уроку 6.4).

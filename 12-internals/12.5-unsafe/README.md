@@ -22,7 +22,7 @@ unsafe.Pointer(x)   // конвертация любого указателя в
 Классический пример: конвертировать `[]byte` в `string` без аллокации. `string(b)` создаёт копию. `unsafe` - нет:
 
 ```go
-// string и []byte имеют одинаковый layout в памяти
+// у string и []byte первые два слова в памяти общие - указатель и длина
 func bytesToString(b []byte) string {
     return *(*string)(unsafe.Pointer(&b))
 }
@@ -31,11 +31,11 @@ func bytesToString(b []byte) string {
 // Если исходный []byte изменится - строка тоже изменится (нарушение инварианта Go)
 ```
 
-В Go 1.20+ для этого есть безопасные функции:
+В Go 1.20+ для этого есть функции `unsafe.String` и `unsafe.Slice`:
 
 ```go
-s := unsafe.String(&b[0], len(b)) // Go 1.20+, без копирования
-b := unsafe.Slice(unsafe.SliceData(s), len(s)) // string > []byte
+s := unsafe.String(&b[0], len(b)) // []byte > string, Go 1.20+, без копирования
+b2 := unsafe.Slice(unsafe.StringData(s), len(s)) // string > []byte, Go 1.20+, без копирования
 ```
 
 ---
@@ -57,13 +57,13 @@ yPtr := (*int32)(unsafe.Pointer(
 fmt.Println(*yPtr) // 2
 ```
 
-Важно: нельзя сохранять `uintptr` в переменную между операциями - GC может переместить объект:
+Важно: нельзя сохранять `uintptr` в переменную между операциями. Для сборщика мусора это просто число, а не ссылка, и объект под ним может быть собран:
 
 ```go
-// НЕПРАВИЛЬНО: GC может переместить p между строками
+// НЕПРАВИЛЬНО: ptr не удерживает p - между строками GC может собрать объект
 ptr := uintptr(unsafe.Pointer(&p))
 // ... GC работает здесь ...
-yPtr := (*int32)(unsafe.Pointer(ptr + 4)) // ptr теперь указывает в никуда!
+yPtr := (*int32)(unsafe.Pointer(ptr + 4)) // unsafe: ptr может указывать в никуда!
 
 // ПРАВИЛЬНО: всё в одном выражении
 yPtr := (*int32)(unsafe.Pointer(uintptr(unsafe.Pointer(&p)) + unsafe.Offsetof(p.Y)))
@@ -110,6 +110,7 @@ fieldalignment ./...
 ```go
 /*
 #include <stdio.h>
+#include <stdlib.h>
 void printHello(const char* name) {
     printf("Hello, %s!\n", name);
 }
@@ -155,10 +156,12 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `12-internals/12.5-unsafe/tasks/`.
+
 ### Задание 1 - Оптимизация структур
 
-В `tasks/task01/` есть набор структур с неоптимальным выравниванием. Запусти `fieldalignment`, перестрой поля, измерь разницу в `unsafe.Sizeof`. Убедись что логика не изменилась (тесты зелёные).
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.5-unsafe/tasks/task01/) есть набор структур с неоптимальным выравниванием. Запусти `fieldalignment`, перестрой поля, измерь разницу в `unsafe.Sizeof`. Убедись что логика не изменилась (тесты зелёные).
 
 ### Задание 2 - string без копирования
 
-В `tasks/task02/` есть функция-парсер, которая в горячем цикле конвертирует `[]byte` в `string` для поиска в словаре. Замерь аллокации (бенчмарк с `-benchmem`), перепиши через `unsafe.String` (Go 1.20+), сравни результаты.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.5-unsafe/tasks/task02/) есть функция-парсер, которая в горячем цикле конвертирует `[]byte` в `string` для поиска в словаре. Замерь аллокации (бенчмарк с `-benchmem`), перепиши через `unsafe.String` (Go 1.20+), сравни результаты.

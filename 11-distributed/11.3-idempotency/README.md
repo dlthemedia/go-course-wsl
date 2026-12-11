@@ -61,6 +61,9 @@ func (s *PaymentService) Charge(ctx context.Context, key string, req ChargeReque
         "RETURNING result",
         key,
     ).Scan(&existingResult)
+    if err != nil { // ключ не зарезервирован - операцию не выполняем
+        return nil, err
+    }
 
     if existingResult != nil {
         return unmarshal(existingResult), nil // уже выполняли
@@ -73,10 +76,12 @@ func (s *PaymentService) Charge(ctx context.Context, key string, req ChargeReque
     }
 
     // Сохраняем результат в той же транзакции
-    tx.ExecContext(ctx,
+    if _, err := tx.ExecContext(ctx,
         "UPDATE idempotency_keys SET result = $1 WHERE key = $2",
         mustMarshal(result), key,
-    )
+    ); err != nil {
+        return nil, err
+    }
 
     return result, tx.Commit()
 }
@@ -156,10 +161,12 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `11-distributed/11.3-idempotency/tasks/`.
+
 ### Задание 1 - Идемпотентный эндпоинт
 
-В `tasks/task01/` реализуй эндпоинт `POST /transfers` для перевода денег. Операция должна быть идемпотентной через `Idempotency-Key` заголовок. Используй PostgreSQL для хранения ключей. Напиши тест: два запроса с одним ключом - деньги списываются один раз.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/11-distributed/11.3-idempotency/tasks/task01/) реализуй эндпоинт `POST /transfers` для перевода денег. Операция должна быть идемпотентной через `Idempotency-Key` заголовок. Используй PostgreSQL для хранения ключей. Напиши тест: два запроса с одним ключом - деньги списываются один раз.
 
 ### Задание 2 - Orchestration Saga
 
-В `tasks/task02/` реализуй сагу для создания заказа: резервирование товара > списание денег > подтверждение заказа. Каждый шаг может упасть с вероятностью 20% (рандом). Реализуй корректные компенсации для каждого сценария отказа.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/11-distributed/11.3-idempotency/tasks/task02/) реализуй сагу для создания заказа: резервирование товара > списание денег > подтверждение заказа. Каждый шаг может упасть с вероятностью 20% (рандом). Реализуй корректные компенсации для каждого сценария отказа.

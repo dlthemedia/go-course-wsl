@@ -22,7 +22,7 @@ GOGC=off ./myserver  # GC вообще не запускается (только
 ```
 
 ```go
-// Из кода (Go 1.19+)
+// Из кода (SetGCPercent есть с Go 1.1)
 import "runtime/debug"
 debug.SetGCPercent(200)
 ```
@@ -61,8 +61,8 @@ GODEBUG=gctrace=1 ./myserver
 
 Что читать в строке:
 - `0%` - какой % CPU тратится на GC (если >5% - это много)
-- `48->48->32 MB` - heap до GC > после маркировки > после сборки
-- `0.18+1.2+0.037 ms` - время фаз GC (маркировка + основная работа + sweep)
+- `48->48->32 MB` - размер heap в начале GC > в конце GC > живой heap после сборки
+- `0.18+1.2+0.037 ms` - время трёх фаз GC: остановка перед маркировкой (sweep termination) > конкурентная маркировка > финальная остановка (mark termination)
 
 ---
 
@@ -104,10 +104,12 @@ GODEBUG=gctrace=1 go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `09-performance/9.4-gc/tasks/`.
+
 ### Задание 1 - Подобрать GOGC
 
-В `tasks/task01/` есть нагруженный сервис. Запусти его с разными значениями `GOGC` (50, 100, 200) и `GODEBUG=gctrace=1`. Запиши метрики: частота GC, % CPU на GC, размер heap. Выбери оптимальное значение.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/09-performance/9.4-gc/tasks/task01/) есть нагруженный сервис. Запусти его с разными значениями `GOGC` (50, 100, 200) и `GODEBUG=gctrace=1`. Запиши метрики: частота GC, % CPU на GC, размер heap. Выбери оптимальное значение.
 
-### Задание 2 - GOMEMLIMIT в контейнере
+### Задание 2 - GOMEMLIMIT
 
-В `tasks/task02/` есть `Dockerfile` с лимитом памяти 256 МБ. Сервис иногда убивается OOM. Добавь `GOMEMLIMIT` и убедись что сервис перестал падать, но при этом GC не уходит в бесконечный цикл.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/09-performance/9.4-gc/tasks/task02/) есть сервис, который держит в памяти большие объекты: с лимитом 128 МБ он падает с OOM. Запусти его, посмотри потребление и добавь `GOMEMLIMIT` (около 100 МБ), чтобы сервис вписался в лимит. Убедись, что при этом GC не тратит больше 20% CPU.

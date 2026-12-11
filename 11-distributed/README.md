@@ -8,9 +8,11 @@
 
 ## Содержание
 
-|| Тема | Папка |
-||------|-------|
-|| Брокеры сообщений: Kafka и NATS | [11.1-messaging](11.1-messaging/) |
-|| Кеширование: Redis | [11.2-caching](11.2-caching/) |
-|| Идемпотентность и распределённые транзакции | [11.3-idempotency](11.3-idempotency/) |
-|| Практическое задание | [11.4-project](11.4-project/) |
+| Тема | Папка |
+|------|-------|
+| Брокеры сообщений: Kafka и NATS | [11.1-messaging](11.1-messaging/) |
+| Кеширование: Redis | [11.2-caching](11.2-caching/) |
+| Идемпотентность и распределённые транзакции | [11.3-idempotency](11.3-idempotency/) |
+| Практическое задание | [11.4-project](11.4-project/) |
+
+Задания к урокам главы - в репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `11-distributed/`.
