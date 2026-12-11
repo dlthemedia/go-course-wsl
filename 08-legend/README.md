@@ -4,7 +4,7 @@
 
 Файлы блока:
 - [`resume-template.md`](./resume-template.md) - современный шаблон резюме Go-разработчика с пояснениями
-- [`interview-questions.md`](./interview-questions.md) - ~80+ типовых вопросов с ответами, собранных из реальных собесов (см. также `../Копия Go backend - Карта собеседования.csv`)
+- [`interview-questions.md`](./interview-questions.md) - 105 типовых вопросов с ответами, собранных из реальных собесов
 
 ---
 
@@ -48,7 +48,7 @@
 
 - [ ] Транзакции и уровни изоляции, write skew, serializable (5.3).
 - [ ] Индексы, EXPLAIN, N+1, COPY/batch, connection pool (5.3 + `go-course-tasks-postgres`).
-- [ ] Docker multi-stage, `GOMEMLIMIT` в контейнере (5.1, 9.4).
+- [ ] Docker multi-stage, `GOMEMLIMIT` в контейнере (9.4).
 - [ ] Observability: структурные логи, основные метрики (RED/USE), трейсинг (5.4).
 - [ ] HTTP: таймауты, graceful shutdown; gRPC базово (5.1, 5.5).
 

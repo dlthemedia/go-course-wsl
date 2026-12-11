@@ -43,10 +43,10 @@ go install golang.org/x/tools/cmd/stringer@latest
 go generate ./...
 ```
 
-Генерирует `status_string.go` с методом:
+Генерирует `status_string.go` с методом `String()`, который возвращает правильные названия:
 ```go
 func (s Status) String() string {
-    // switch с правильными названиями
+    // внутри - таблица названий и срез по ней, без switch
 }
 ```
 
@@ -110,12 +110,15 @@ import (
     "go/ast"
     "go/parser"
     "go/token"
-    "text/template"
+    "os"
 )
 
 func main() {
     fset := token.NewFileSet()
-    f, _ := parser.ParseFile(fset, os.Args[1], nil, parser.ParseComments)
+    f, err := parser.ParseFile(fset, os.Args[1], nil, parser.ParseComments)
+    if err != nil {
+        panic(err)
+    }
 
     // Обходим AST, находим структуры с нужными тегами
     ast.Inspect(f, func(n ast.Node) bool {
@@ -153,10 +156,12 @@ go build ./...
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `12-internals/12.4-codegen/tasks/`.
+
 ### Задание 1 - stringer для типов
 
-В `tasks/task01/` есть несколько типов на iota: `OrderStatus`, `PaymentMethod`, `DeliveryType`. Настрой `go:generate` с `stringer`, запусти, убедись что в тестах типы печатаются понятными строками.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.4-codegen/tasks/task01/) есть несколько типов на iota: `OrderStatus`, `PaymentMethod`, `DeliveryType`. Настрой `go:generate` с `stringer`, запусти, убедись что в тестах типы печатаются понятными строками.
 
 ### Задание 2 - mockgen и тесты
 
-В `tasks/task02/` есть сервис с тремя интерфейсами-зависимостями. Добавь `go:generate` с `mockgen`, сгенерируй моки, перепиши существующие тесты с ручными моками на сгенерированные.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.4-codegen/tasks/task02/) есть сервис с тремя интерфейсами-зависимостями. Добавь `go:generate` с `mockgen`, сгенерируй моки, перепиши существующие тесты с ручными моками на сгенерированные.

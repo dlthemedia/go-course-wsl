@@ -66,7 +66,7 @@ Backend-разработчик с 2 годами коммерческого оп
 НЕ пиши навыки, которые не готов защищать на собесе.
 -->
 
-**Язык:** Go 1.23 · SQL
+**Язык:** Go 1.27 · SQL
 
 **Стандартная библиотека и экосистема Go:**
 `net/http` (в т.ч. routing из 1.22), `context`, `sync`, `errgroup`, `log/slog`, `encoding/json`, generics, iterators (1.23)

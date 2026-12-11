@@ -41,19 +41,27 @@ reader := kafka.NewReader(kafka.ReaderConfig{
 defer reader.Close()
 
 for {
-    msg, err := reader.ReadMessage(ctx)
+    msg, err := reader.FetchMessage(ctx)
     if err != nil {
         break
     }
 
     if err := processOrder(msg.Value); err != nil {
-        // Не коммитим оффсет - сообщение будет перечитано
+        // Оффсет не коммитим
         log.Printf("ошибка обработки: %v", err)
         continue
     }
-    // Коммит происходит автоматически после ReadMessage
+
+    // Коммитим только после успешной обработки
+    if err := reader.CommitMessages(ctx, msg); err != nil {
+        log.Printf("не удалось закоммитить оффсет: %v", err)
+    }
 }
 ```
+
+С `FetchMessage` оффсет коммитится явно. Есть и `ReadMessage`: она проще, но коммитит оффсет до того, как сообщение обработано, - при ошибке обработки сообщение теряется.
+
+Незакоммиченное сообщение будет прочитано снова после перезапуска консьюмера или ребалансировки группы. Но только если за ним не закоммитили следующее: оффсет в Kafka - позиция в партиции, а не отметка на сообщении. Поэтому для надёжного повтора сообщение обычно отправляют в retry-топик или DLQ.
 
 Consumer group - несколько инстансов сервиса читают разные партиции параллельно. Kafka гарантирует что одно сообщение получит ровно один инстанс в группе.
 
@@ -112,14 +120,17 @@ func processWithRetry(msg kafka.Message) error {
     if err := process(msg.Value); err != nil {
         if retries >= maxRetries {
             // Отправляем в DLQ для ручного разбора
-            dlqWriter.WriteMessages(ctx, kafka.Message{
+            if werr := dlqWriter.WriteMessages(ctx, kafka.Message{
                 Topic: "orders.dlq",
                 Key:   msg.Key,
                 Value: msg.Value,
-            })
-            return nil // коммитим оригинальное сообщение
+            }); werr != nil {
+                // В DLQ записать не удалось - исходное сообщение не коммитим
+                return fmt.Errorf("запись в DLQ: %w", werr)
+            }
+            return nil // теперь исходное сообщение можно закоммитить
         }
-        // Отправляем обратно с увеличенным счётчиком
+        // Возвращаем ошибку с увеличенным счётчиком: что с ней делать, решает вызывающий код
         return fmt.Errorf("попытка %d: %w", retries+1, err)
     }
     return nil
@@ -140,9 +151,11 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `11-distributed/11.1-messaging/tasks/`.
+
 ### Задание 1 - Producer/Consumer для заказов
 
-В `tasks/task01/` реализуй: продюсер публикует события `OrderCreated` в Kafka, консьюмер их обрабатывает (пишет в лог). Используй consumer group из 2 инстансов. Убедись что каждое сообщение обрабатывается ровно один раз.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/11-distributed/11.1-messaging/tasks/task01/) реализуй: продюсер публикует события `OrderCreated` в Kafka, консьюмер их обрабатывает (пишет в лог). Используй consumer group `order-processor`. Убедись что каждое сообщение обрабатывается ровно один раз.
 
 ### Задание 2 - DLQ и retry
 
@@ -177,9 +190,9 @@ flowchart LR
 
 ```
 Что внутри:
-• Producer/Consumer с Sarama
-• Consumer groups и offset management
-• Exactly-once семантика
-• DLQ и retry-логика
-• Обработка partition rebalance
+• Producer и Consumer на kafka-go
+• Manual commit: коммит оффсета после обработки
+• At-most-once, at-least-once, exactly-once
+• Consumer groups и ребалансировка
+• Dead Letter Queue и Outbox Pattern
 ```

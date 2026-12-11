@@ -114,9 +114,11 @@ curl http://localhost:8080/readyz
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `10-production/10.3-healthcheck/tasks/`.
+
 ### Задание 1 - Health checks для HTTP-сервиса
 
-В `tasks/task01/` есть сервис с БД. Добавь `/healthz` и `/readyz`. Readiness должна проверять соединение с БД с таймаутом 2 секунды.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.3-healthcheck/tasks/task01/) есть сервис с БД. Добавь `/healthz` и `/readyz`. Readiness должна проверять соединение с БД с таймаутом 2 секунды.
 
 ### Задание 2 - Readiness во время shutdown
 

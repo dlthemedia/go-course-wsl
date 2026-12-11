@@ -8,9 +8,11 @@
 
 ## Содержание
 
-|| Тема | Папка |
-||------|-------|
-|| Бенчмарки: измеряем скорость кода | [9.1-benchmarks](9.1-benchmarks/) |
-|| Профилирование: pprof и flame graphs | [9.2-profiling](9.2-profiling/) |
-|| Оптимизация памяти: меньше аллокаций | [9.3-memory](9.3-memory/) |
-|| Настройка сборщика мусора | [9.4-gc](9.4-gc/) |
+| Тема | Папка |
+|------|-------|
+| Бенчмарки: измеряем скорость кода | [9.1-benchmarks](9.1-benchmarks/) |
+| Профилирование: pprof и flame graphs | [9.2-profiling](9.2-profiling/) |
+| Оптимизация памяти: меньше аллокаций | [9.3-memory](9.3-memory/) |
+| Настройка сборщика мусора | [9.4-gc](9.4-gc/) |
+
+Задания к урокам главы - в репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `09-performance/`.

@@ -111,10 +111,12 @@ kill -SIGTERM <pid>  # или просто Ctrl+C
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `10-production/10.1-shutdown/tasks/`.
+
 ### Задание 1 - HTTP-сервер с graceful shutdown
 
-В `tasks/task01/` есть простой HTTP-сервер без graceful shutdown. Добавь его. Убедись что запрос, который идёт в момент получения SIGTERM, успевает завершиться (имитируй через `time.Sleep` в обработчике).
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.1-shutdown/tasks/task01/) есть простой HTTP-сервер без graceful shutdown. Добавь его. Убедись что запрос, который идёт в момент получения SIGTERM, успевает завершиться (имитируй через `time.Sleep` в обработчике).
 
 ### Задание 2 - Shutdown с воркером и БД
 
-В `tasks/task02/` есть сервис с HTTP-сервером, фоновым воркером и mock-соединением с БД. Реализуй корректный shutdown всех трёх компонентов в правильном порядке.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.1-shutdown/tasks/task02/) есть сервис с HTTP-сервером, фоновым воркером и mock-соединением с БД. Реализуй корректный shutdown всех трёх компонентов в правильном порядке.

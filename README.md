@@ -165,8 +165,9 @@
 | [go-course-tasks-errors](https://github.com/Go-Courses-Tasks/go-course-tasks-errors) | Обработка ошибок, wrapping, sentinel | [2.6-errors](02-basics/2.6-errors/) |
 | [go-course-tasks-concurrency](https://github.com/Go-Courses-Tasks/go-course-tasks-concurrency) | Задачи по конкурентности (channels, sync, patterns) | [04-concurrency](04-concurrency/) |
 | [go-course-tasks-postgres](https://github.com/Go-Courses-Tasks/go-course-tasks-postgres) | PostgreSQL: транзакции, изоляция, индексы | [05-infrastructure](05-infrastructure/) |
-| [go-course-tasks-redis](https://github.com/Go-Courses-Tasks/go-course-tasks-redis) | Redis: кеширование, Pub/Sub, Lua-скрипты | [11-distributed/11.2-caching](11-distributed/11.2-caching/) |
-| [go-course-tasks-kafka](https://github.com/Go-Courses-Tasks/go-course-tasks-kafka) | Kafka: продьюсеры, консьюмеры, consumer groups | [11-distributed/11.1-messaging](11-distributed/11.1-messaging/) |
+| [go-course-tasks-redis](https://github.com/Go-Courses-Tasks/go-course-tasks-redis) | Redis: базовые команды, структуры данных, кеширование, Pub/Sub, Sentinel | [11-distributed/11.2-caching](11-distributed/11.2-caching/) |
+| [go-course-tasks-kafka](https://github.com/Go-Courses-Tasks/go-course-tasks-kafka) | Kafka: продюсеры, консьюмеры, consumer groups | [11-distributed/11.1-messaging](11-distributed/11.1-messaging/) |
+| [go-course-tasks-senior](https://github.com/Go-Courses-Tasks/go-course-tasks-senior) | Задания к главам 9-12 | [09-performance](09-performance/) - [12-internals](12-internals/) |
 
 ---
 
@@ -181,7 +182,7 @@
 
 ```bash
 go version
-# Должно показать: go version go1.23.x ...
+# Должно показать: go version go1.23 или новее (например, go1.27.5 linux/amd64)
 ```
 
 Если видишь версию — всё готово. Начинай с главы 0, затем иди по разделам по порядку.

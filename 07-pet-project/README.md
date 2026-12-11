@@ -20,9 +20,9 @@
 | Что | Чем |
 |-----|-----|
 | Язык | Go 1.23+ |
-| База данных | PostgreSQL через `pgx` + `sqlc` (типобезопасные запросы) |
+| База данных | PostgreSQL через `pgx`, SQL пишется руками. `sqlc` (генерация типобезопасного кода из SQL, тема 5.3) - по желанию |
 | Кеш | Redis (быстрый доступ к популярным ссылкам) |
-| Покрытие тестами | > 60% |
+| Покрытие тестами | > 60% для `domain` и `service`. Тесты в скелете не заготовлены - пишутся с нуля, `make test` показывает покрытие |
 | Запуск | `docker compose up` - поднять всё одной командой |
 | Архитектура | Чистая: domain > repository > service > handler |
 
@@ -74,10 +74,12 @@ skeleton/
 │   ├── service/link_service.go   ← бизнес-логика
 │   └── handler/link_handler.go   ← HTTP-обработчики
 ├── pkg/
-│   ├── config/config.go          ← загрузка конфига из .env
+│   ├── config/config.go          ← загрузка конфига из переменных окружения
 │   └── cache/redis.go            ← работа с Redis
 ├── migrations/
 │   └── 001_create_links.sql      ← создание таблицы
+├── Dockerfile                    ← сборка образа приложения (урок 6.4)
+├── .dockerignore                 ← что не копировать в образ
 ├── docker-compose.yml            ← PostgreSQL + Redis + приложение
 ├── Makefile                      ← команды run, test, migrate
 └── go.mod
@@ -87,16 +89,25 @@ skeleton/
 
 ## С чего начать
 
+Команды ниже используют `make`. В чистой Ubuntu его нет - поставь один раз:
+```bash
+sudo apt install make
+```
+
 ### Шаг 1. Запусти базу данных и Redis
 ```bash
 cd skeleton
 docker compose up -d db redis
 ```
 
-### Шаг 2. Применни миграцию
+### Шаг 2. Проверь миграцию
+
+Отдельно применять миграцию не нужно: при первом старте PostgreSQL сам выполняет всё из папки `migrations/` - она примонтирована в `/docker-entrypoint-initdb.d`. Проверь, что таблица на месте (psql запускается внутри контейнера, отдельно ставить его не нужно):
 ```bash
-make migrate
+docker compose exec db psql -U user -d shortener -c '\d links'
 ```
+
+Если ты изменил файл миграции и нужно выполнить его ещё раз: `make migrate`.
 
 ### Шаг 3. Реализуй по порядку
 1. `domain/link.go` - тип `Link` и функция генерации кода
@@ -104,10 +115,18 @@ make migrate
 3. `service/link_service.go` - бизнес-логика (сократить, найти, счётчик)
 4. `handler/link_handler.go` - HTTP-обработчики
 5. `pkg/cache/redis.go` - кеширование популярных ссылок
+6. тесты для `domain` и `service` - `make test` покажет покрытие
 
-### Шаг 4. Запусти и проверь через Postman
+### Шаг 4. Запусти сервис
 ```bash
 make run
+```
+Проверь его запросами `curl` из раздела «Как проверить что всё работает» (или через Postman).
+
+### Шаг 5. Запусти всё через Docker
+```bash
+make docker-up-all   # соберёт образ приложения и запустит app, db и redis
+make logs            # логи приложения
 ```
 
 ---
