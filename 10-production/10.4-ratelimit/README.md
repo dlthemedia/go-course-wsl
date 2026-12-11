@@ -10,7 +10,7 @@
 
 Представь ведро с токенами. Токены добавляются с постоянной скоростью. Каждый запрос тратит токен. Если токенов нет - запрос отклоняется.
 
-Стандартная библиотека `golang.org/x/time/rate`:
+Пакет `golang.org/x/time/rate` (не входит в стандартную библиотеку, ставится через `go get golang.org/x/time/rate`):
 
 ```go
 import "golang.org/x/time/rate"
@@ -51,6 +51,8 @@ func (l *IPLimiter) Get(ip string) *rate.Limiter {
 }
 ```
 
+Записи из этой map никуда не удаляются. Для публичного API с большим числом адресов чисти их по таймеру или храни состояние в Redis.
+
 В продакшне state лучше хранить в Redis - иначе при нескольких репликах каждая считает по-своему.
 
 ---
@@ -85,7 +87,7 @@ func callPayment(req PaymentRequest) (*PaymentResponse, error) {
         return paymentClient.Charge(req)
     })
     if err != nil {
-        if err == gobreaker.ErrOpenState {
+        if err == gobreaker.ErrOpenState || err == gobreaker.ErrTooManyRequests { // Open и Half-Open
             return nil, fmt.Errorf("платёжный сервис временно недоступен")
         }
         return nil, err
@@ -136,10 +138,12 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `10-production/10.4-ratelimit/tasks/`.
+
 ### Задание 1 - Rate limiter middleware
 
-В `tasks/task01/` есть HTTP-сервер. Реализуй middleware, который ограничивает 5 запросов в секунду per IP. При превышении - 429 с заголовком `Retry-After`.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.4-ratelimit/tasks/task01/) есть HTTP-сервер. Реализуй middleware, который ограничивает 5 запросов в секунду per IP. При превышении - 429 с заголовком `Retry-After`.
 
 ### Задание 2 - Circuit breaker для внешнего API
 
-В `tasks/task02/` есть клиент к внешнему API (который иногда падает). Оберни вызовы в circuit breaker. Добавь retry с экспоненциальным backoff. Напиши тест, который симулирует серию отказов и проверяет что circuit breaker переходит в Open.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/10-production/10.4-ratelimit/tasks/task02/) есть клиент к внешнему API (который иногда падает). Оберни вызовы в circuit breaker. Добавь retry с экспоненциальным backoff. Напиши тест, который симулирует серию отказов и проверяет что circuit breaker переходит в Open.

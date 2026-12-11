@@ -161,9 +161,11 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `11-distributed/11.2-caching/tasks/`.
+
 ### Задание 1 - Cache-Aside с инвалидацией
 
-В `tasks/task01/` есть сервис товаров с медленным репозиторием (имитация через `time.Sleep`). Добавь кеширование через Redis. Убедись что повторный запрос быстрее. Реализуй инвалидацию при обновлении.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/11-distributed/11.2-caching/tasks/task01/) есть сервис товаров с медленным репозиторием (имитация через `time.Sleep`). Добавь кеширование через Redis. Убедись что повторный запрос быстрее. Реализуй инвалидацию при обновлении.
 
 ### Задание 2 - Rate limiter на Redis
 
@@ -193,9 +195,11 @@ flowchart TD
 
 ```
 Что внутри:
-• Cache-Aside с TTL и инвалидацией
-• Rate limiter через Lua-скрипт
-• Pub/Sub на Redis
-• Distributed lock (SETNX + разрыв блокировки)
-• Очередь задач через Redis Streams
+• Базовые команды: SET / GET / TTL, атомарный счётчик
+• Distributed lock (SET NX PX)
+• Структуры данных: списки, хеши, sorted sets
+• Cache-Aside с TTL
+• Rate limiter с фиксированным окном (INCR + EXPIRE)
+• Pub/Sub
+• Redis Sentinel: подключение и обработка failover
 ```

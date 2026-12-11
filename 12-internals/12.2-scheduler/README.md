@@ -34,14 +34,14 @@ flowchart TB
 import "runtime"
 
 runtime.GOMAXPROCS(4)          // использовать 4 ядра
-fmt.Println(runtime.NumCPU()) // сколько ядер доступно физически
+fmt.Println(runtime.NumCPU()) // сколько логических CPU видит процесс
 ```
 
 ```bash
-GOMAXPROCS=1 go run main.go   # однопоточный режим (полезно для отладки)
+GOMAXPROCS=1 go run main.go   # выполнять горутины только на одном P (полезно для отладки)
 ```
 
-По умолчанию `GOMAXPROCS = runtime.NumCPU()` - это хорошо для CPU-bound задач. Для IO-bound задач можно поднять выше (но обычно не нужно - горутины дёшевы).
+По умолчанию `GOMAXPROCS = runtime.NumCPU()` (с Go 1.25 - не больше лимита CPU контейнера) - это хорошо для CPU-bound задач. Для IO-bound задач можно поднять выше (но обычно не нужно - горутины дёшевы).
 
 ---
 
@@ -97,25 +97,32 @@ stateDiagram-v2
 # Через pprof
 go tool pprof http://localhost:6060/debug/pprof/goroutine
 
-# Или напечатать в программе при сигнале
-import "runtime/debug"
+# Или просто текстом
+curl -s http://localhost:6060/debug/pprof/goroutine?debug=2
+```
 
+Второй вариант - обработчик сигнала в самой программе:
+
+```go
 signal.Notify(quit, syscall.SIGUSR1)
 go func() {
     for range quit {
-        debug.PrintStack()
+        // стеки всех горутин; 2 - уровень детализации
+        _ = pprof.Lookup("goroutine").WriteTo(os.Stdout, 2)
     }
 }()
 ```
+
+`debug.PrintStack()` здесь не подходит: она печатает стек только текущей горутины - той, что обрабатывает сигнал. Стеки всех горутин дают `pprof.Lookup("goroutine")` (программа продолжает работать) или сигнал `SIGQUIT` (после него программа завершается).
 
 ---
 
 ## Практические следствия
 
 ```go
-// Если горутина не делает IO и не вызывает функции - другие горутины не запустятся
-// при GOMAXPROCS=1. Исправление:
-runtime.Gosched() // уступить планировщику
+// До Go 1.14 горутина в цикле без вызовов функций могла надолго занять P,
+// и при GOMAXPROCS=1 другие горутины не запускались. Тогда лечили явной уступкой:
+runtime.Gosched() // сейчас не обязательно: с Go 1.14 такие циклы вытесняются по таймеру
 
 // Количество горутин можно посмотреть
 fmt.Println(runtime.NumGoroutine())
@@ -136,10 +143,12 @@ go run main.go
 
 ## Задания
 
+Шаблоны заданий лежат в отдельном репозитории [`go-course-tasks-senior`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior), в папке `12-internals/12.2-scheduler/tasks/`.
+
 ### Задание 1 - GOMAXPROCS и производительность
 
-В `tasks/task01/` есть CPU-bound задача (матричное умножение). Запусти с `GOMAXPROCS=1,2,4,8` и замерь через бенчмарк. Построй таблицу speedup. Объясни почему линейного масштабирования нет.
+В [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.2-scheduler/tasks/task01/) есть CPU-bound задача (матричное умножение). Запусти с `GOMAXPROCS=1,2,4,8` и замерь через бенчмарк. Построй таблицу speedup. Объясни почему линейного масштабирования нет.
 
 ### Задание 2 - Диагностика горутин
 
-В `tasks/task02/` есть сервис с утечкой горутин. Сними профиль горутин через pprof, найди где они застряли, исправь.
+В [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.2-scheduler/tasks/task02/) есть сервис с утечкой горутин. Сними профиль горутин через pprof, найди где они застряли, исправь.

@@ -150,6 +150,10 @@ go run main.go
 
 Реализуй функцию `Marshal(v any) ([]byte, error)` которая превращает структуру в JSON. Поддержи: string, int, bool, вложенные структуры, срезы, теги `json:"name"`. Без использования `encoding/json`.
 
+Шаблон: [`tasks/task01/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.3-reflection/tasks/task01/).
+
 ### Задание 2 - Простой DI контейнер
 
-Реализуй функцию `Inject(container any, deps ...any)` которая через рефлексию находит в `container` поля-интерфейсы и заполняет их подходящими значениями из `deps`.
+Реализуй функцию `Inject(target any, deps ...any) error`, которая через рефлексию находит в `target` поля-интерфейсы и заполняет их подходящими значениями из `deps`.
+
+Шаблон: [`tasks/task02/`](https://github.com/Go-Courses-Tasks/go-course-tasks-senior/tree/main/12-internals/12.3-reflection/tasks/task02/).
